@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><title>Lavoretti</title>
-<meta name="app-version" content="1.0 · 27/12/2026">
+<meta name="app-version" content="1.1 · 27/12/2026">
 <meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#33205c" media="(prefers-color-scheme:dark)">
+<script>addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.ip=e;window.ipReady?.()})</script>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -35,7 +36,7 @@ header svg{width:clamp(84px,25vw,112px);flex:none}#fill{transition:transform .5s
 <path d="M22 34h76q12 8 12 22v64q0 14-14 14H24q-14 0-14-14V56q0-14 12-22z" fill="none" stroke="#2a1a4a" stroke-width="5"/><rect x="18" y="10" width="84" height="22" rx="6" fill="#e5402c" stroke="#2a1a4a" stroke-width="5"/></svg>
 <div><h1 id="title">La paga del mese</h1><p class="big" id="tot">0,00 €</p><p id="sub">Tocca un giorno e segna i lavoretti.</p></div>
 </header>
-<button class="main" id="inst" hidden style="margin-bottom:12px">Installa sul telefono</button><p id="msg" role="status" hidden></p>
+<div id="ibox" hidden style="margin-bottom:14px"><button class="main" id="inst" style="width:100%">Installa l’app</button><p id="ihow" class="sheet" role="status" hidden style="margin-top:8px"></p></div><p id="msg" role="status" hidden></p>
 <style>
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}@media(min-width:860px){.cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.nav button{width:48px;font-size:26px}
@@ -246,7 +247,17 @@ $('fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)ret
     if(code){const x=await fetch(url(code)+'?print=silent',{method:'PUT',body:JSON.stringify(t)}).catch(()=>0);if(!x.ok)return say('Per ripristinare un backup in famiglia serve la rete. Riprova.')}
     tree=t;out={};keep();fire();say('Backup ripristinato.')}
   catch(x){say('Questo file non è un backup di Lavoretti.')}};
-let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('inst').hidden=false});
-$('inst').onclick=()=>{ip?.prompt();$('inst').hidden=true};addEventListener('appinstalled',()=>$('inst').hidden=true);
+const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+// aperta dall'icona di Lavoretti, oppure dentro l'app Laboratorio (stessa finestra, ma non installata)
+const own=alone&&!/\/create\/?$/i.test(document.referrer);
+$('ibox').hidden=own;
+window.ipReady=()=>{if(!own)$('ibox').hidden=false};
+$('inst').onclick=async()=>{const w=window.ip;
+  if(w){window.ip=null;w.prompt();const c=await w.userChoice;if(c.outcome==='accepted')$('ibox').hidden=true;return}
+  $('ihow').textContent=/iphone|ipad/i.test(navigator.userAgent)?'Su iPhone: tocca Condividi, poi «Aggiungi alla schermata Home». Aprendo l’icona, in Famiglia inserisci di nuovo il codice.':
+    alone?'Sei dentro il Laboratorio. Apri questa pagina in Chrome, tocca i tre puntini in alto e poi «Aggiungi a schermata Home» o «Installa app».':
+    'Tocca i tre puntini di Chrome in alto a destra, poi «Aggiungi a schermata Home» o «Installa app». Se non vedi i tre puntini, apri prima il link in Chrome.';
+  $('ihow').hidden=false};
+addEventListener('appinstalled',()=>$('ibox').hidden=true);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>
