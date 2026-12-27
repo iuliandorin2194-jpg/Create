@@ -60,6 +60,7 @@ header svg{width:clamp(84px,25vw,112px);flex:none}#fill{transition:transform .5s
 #set .row{display:grid;grid-template-columns:110px 1fr;gap:6px;margin-top:8px;padding-bottom:10px;border-bottom:2px solid var(--line)}#set .row input:first-child{grid-column:1/-1}#set .row button{justify-self:end;padding:0 12px}
 #set input{width:100%;height:44px;border:2px solid var(--line);border-radius:12px;background:none;padding:0 10px;font-size:16px}
 #set label{display:flex;align-items:center;gap:10px;font-weight:700;margin:12px 0}#set label input{width:90px}#set label.w{display:block}#set label.w input{width:100%}
+.code{font-size:21px;font-weight:800;letter-spacing:.04em;margin-top:8px;user-select:all}#fj{margin-top:16px}#fj label{display:block;font-weight:700;margin-bottom:8px}#fj input{display:block;width:100%;height:44px;border:2px solid var(--line);border-radius:12px;background:none;padding:0 10px}#fam .line{border-color:var(--line)}
 #set h3{margin:20px 0 4px;font-size:17px}#ideas{display:flex;flex-wrap:wrap;gap:6px}#ideas button{border:2px solid var(--line);padding:6px 12px;font-size:15px;text-align:left}.act2{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.act2 .line{border-color:var(--ink)}
 #set .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 </style>
@@ -68,8 +69,12 @@ header svg{width:clamp(84px,25vw,112px);flex:none}#fill{transition:transform .5s
 <button class="main" id="eb" style="margin-top:10px">Modifica</button>
 <form id="f" hidden><label for="kid" class="w">Nome del bimbo o della bimba <input id="kid" maxlength="30" autocomplete="off"></label><label for="base">Parte fissa in € <input id="base" inputmode="decimal"></label><label for="pot">Massimo con i lavoretti in € <input id="pot" inputmode="decimal"></label><label for="gn" class="w">Sta risparmiando per <input id="gn" maxlength="40" placeholder="es. pallone da basket"></label><label for="gc">Quanto costa in € <input id="gc" inputmode="decimal"></label><label for="fre" class="w">Cose che non si pagano <input id="fre" maxlength="160"></label><h3>I lavoretti, con il prezzo in €</h3><div id="rows"></div><button type="button" class="line" id="ad" style="margin-top:12px">+ Lavoretto tuo</button><h3>Idee da aggiungere con un tocco</h3><div id="ideas"></div><p id="fe" role="alert"></p>
 <div class="act"><button class="main">Salva</button><button type="button" id="fx">Annulla</button></div></form></section>
+<section class="sheet" id="fam" style="margin-top:16px"><h2>Famiglia</h2><p id="ft"></p>
+<p id="fc" class="code" hidden></p>
+<div class="act2" style="margin-top:12px"><button class="main" id="fnew">Crea la famiglia</button><button class="main" id="fsh" hidden>Manda l’invito</button><button class="line" id="fout" hidden>Esci dalla famiglia</button></div>
+<form id="fj"><label for="fk">Hai già un codice? <input id="fk" autocomplete="off" autocapitalize="characters" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX"></label><button class="line">Entra</button></form><p id="fm" role="status"></p></section>
 <section class="act2"><button class="line" id="ex">Salva backup</button><button class="line" id="im">Ripristina backup</button><input type="file" id="fi" accept="application/json,.json" hidden></section>
-<p style="font-size:14px;margin-top:10px">I dati restano solo su questo telefono. Ogni tanto salva un backup.</p>
+<p style="font-size:14px;margin-top:10px">Ogni tanto salva un backup.</p>
 </main><script>{
 const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
@@ -81,25 +86,75 @@ const today=()=>iso(new Date());
 const IDEAS=[['Caricare la lavastoviglie (niente coltelli)',30],['Svuotare la lavastoviglie (niente coltelli)',30],['Lavare frutta e verdura',20],['Pulire il tavolo e spazzare le briciole',20],['Aiutare a preparare la cena, senza fornelli',50],['Piegare e riporre i panni',30],['Stendere i panni piccoli',30],['Passare l’aspirapolvere',50],['Spolverare i mobili bassi con un panno',30],['Riordinare le scarpe all’ingresso',20],['Innaffiare le piante',20],['Portare fuori il cane con un adulto',50],['Spazzolare il cane',30],['Lavare ciotole e cucce con un adulto',50],['Dividere e portare giù la differenziata',50],['Aiutare con la spesa',50],['Pulire gli interni della macchina',100]];
 let conf={name:'',free:'Compiti e mettere a posto le proprie cose si fanno perché siamo una famiglia.',base:1000,pot:1000,jobs:[['z','Rifarsi il letto da solo',20],['a','Apparecchiare e sparecchiare',20],['b','Ciotole dei cani: acqua e pappa',20],['d','Buttare la spazzatura',30],['o','Appaiare i calzini di tutti',20],['h','Lavare la macchina con papà',200]].map(([id,name,c])=>({id,name,c}))};
 let sel=today(),ym=sel.slice(0,7),days={},paid=null,tab='Cucina',months={},draft=null,ask=false,db=null,ok={day:false,conf:false,mon:false},stop=[];
-// dati: un oggetto {percorso: valore} in localStorage
-const KEY='lavoretti_v1';let mem={};try{mem=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-const subs=new Set(),fire=()=>subs.forEach(f=>f());
+// Dati: "tree" è la copia salvata, "out" le modifiche non ancora arrivate alla famiglia.
+// Senza codice famiglia tutto resta in localStorage; con il codice si sincronizza con Firebase.
+const DB='https://lavoretti-73a69-default-rtdb.europe-west1.firebasedatabase.app';
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+let tree=get('lavoretti_v1',{}),out=get('lavoretti_out',{}),code=get('lavoretti_fam',''),mem={},es=null,sending=false,retry=0;
+const keep=()=>{localStorage.setItem('lavoretti_v1',JSON.stringify(tree));localStorage.setItem('lavoretti_out',JSON.stringify(out))};
+const copy=o=>JSON.parse(JSON.stringify(o));
+function setAt(o,path,v){const k=path.split('/').filter(Boolean);if(!k.length)return v&&typeof v==='object'?v:{};
+  let x=o;for(const i of k.slice(0,-1)){if(!x[i]||typeof x[i]!=='object')x[i]={};x=x[i]}
+  if(v===null||v===undefined)delete x[k.at(-1)];else x[k.at(-1)]=v;return o}
+function flat(){const t=copy(tree);for(const k in out)setAt(t,k,copy(out[k]));mem={};
+  for(const c of['days','months','config'])for(const k in t[c]||{})mem[c+'/'+k]=t[c][k];
+  if(mem['config/main']&&!Array.isArray(mem['config/main'].jobs))mem['config/main'].jobs=Object.values(mem['config/main'].jobs||{})}
+flat();
+const subs=new Set(),fire=()=>{flat();subs.forEach(f=>f())};
 const snap=p=>({exists:p in mem,id:p.split('/')[1],data:()=>mem[p]});
 const sub=f=>{subs.add(f);f();return()=>subs.delete(f)};
 const list=(c,ok)=>({onSnapshot:f=>sub(()=>f({docs:Object.keys(mem).filter(k=>k.startsWith(c+'/')&&ok(mem[k])).map(snap)}))});
-const store={doc:p=>({set:async v=>{const n={...mem,[p]:v};localStorage.setItem(KEY,JSON.stringify(n));mem=n},onSnapshot:f=>sub(()=>f(snap(p)))}),
-  collection:c=>({...list(c,()=>true),where:(a,_,v)=>list(c,x=>x[a]===v)})};
-addEventListener('storage',e=>{if(e.key===KEY){try{mem=JSON.parse(e.newValue)||{}}catch(x){return}fire()}});
-const busy={},next={};
+const store={doc:p=>({onSnapshot:f=>sub(()=>f(snap(p)))}),collection:c=>({...list(c,()=>true),where:(a,_,v)=>list(c,x=>x[a]===v)})};
+function put(ch){try{if(code)Object.assign(out,copy(ch));else for(const k in ch)setAt(tree,k,copy(ch[k]));keep();say('')}
+  catch(e){say('Non sono riuscito a salvare: la memoria del telefono potrebbe essere piena.')}
+  fire();push()}
+const url=c=>DB+'/families/'+c+'.json';
+const wait=()=>{clearTimeout(retry);retry=setTimeout(push,15000)};
+async function push(){if(!code||sending||!Object.keys(out).length){info();return}
+  sending=true;const c=code,sent={...out};let ok=false;
+  try{const x=await fetch(url(c)+'?print=silent',{method:'PATCH',body:JSON.stringify(sent)});ok=x.ok;if(x.status===401||x.status===403)denied=true}catch(e){}
+  if(ok){denied=false;
+    // aspetta che il flusso riporti la modifica, poi toglie la copia in attesa
+    if(live)await new Promise(f=>setTimeout(f,1500));
+    if(c===code){for(const k in sent)if(out[k]===sent[k]){if(!live)setAt(tree,k,copy(sent[k]));delete out[k]}keep();fire()}}
+  sending=false;info();if(Object.keys(out).length)ok?push():wait()}
+let live=false,denied=false;
+function listen(){es?.close();live=false;if(!code)return;const c=code,e=es=new EventSource(url(c));
+  const got=(ev,patch)=>{if(c!==code)return;const m=JSON.parse(ev.data);if(!m)return;
+    if(patch)for(const k in m.data)setAt(tree,m.path+'/'+k,m.data[k]);else tree=setAt(tree,m.path,m.data);
+    live=true;denied=false;keep();fire();info()};
+  e.addEventListener('put',ev=>got(ev,false));e.addEventListener('patch',ev=>got(ev,true));
+  e.addEventListener('cancel',()=>{denied=true;live=false;e.close();info()});
+  e.onerror=()=>{live=false;info();if(e.readyState===2&&es===e)setTimeout(()=>es===e&&listen(),15000)}}
+const nice=c=>c.match(/.{4}/g).join('-');
+function info(t){$('ft').textContent=code?'I telefoni con questo codice vedono e modificano lo stesso calendario. Dallo solo a chi deve segnare.':'Adesso i dati stanno solo su questo telefono. Crea la famiglia per condividerli con un altro telefono.';
+  $('fc').hidden=$('fsh').hidden=$('fout').hidden=!code;$('fc').textContent=code?nice(code):'';$('fnew').hidden=$('fj').hidden=!!code;
+  $('fm').textContent=t||(!code?'':denied?'Il database rifiuta il collegamento: controlla le regole in Firebase.':Object.keys(out).length?'Modifiche in attesa: partono appena c’è rete.':live?'Sincronizzato.':'Mi collego…')}
+const enter=c=>{code=c;localStorage.setItem('lavoretti_fam',JSON.stringify(c));out={};keep();listen();fire();info()};
+const why=x=>x&&(x.status===401||x.status===403)?'Il database rifiuta il collegamento: controlla le regole in Firebase.':'Non riesco a collegarmi. Controlla la rete e riprova.';
+$('fnew').onclick=async()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=[...crypto.getRandomValues(new Uint8Array(16))].map(n=>A[n%32]).join('');let x;
+  info('Creo la famiglia…');flat();const t={...copy(tree)};t.config={main:conf};
+  try{x=await fetch(url(c)+'?print=silent',{method:'PUT',body:JSON.stringify(t)});if(!x.ok)throw 0;tree=t;enter(c)}catch(e){info(why(x))}};
+async function join(raw){const c=raw.toUpperCase().replace(/[^A-Z2-9]/g,'');if(c.length!==16)return info('Il codice ha 16 caratteri: controllalo.');
+  if(c===code)return;let x;info('Cerco la famiglia…');
+  try{x=await fetch(url(c));if(!x.ok)throw 0;const t=await x.json();if(!t)return info('Nessuna famiglia con questo codice.');
+    if((code||Object.keys(mem).length)&&!confirm('Entrare nella famiglia? I dati di questo telefono vengono sostituiti con quelli condivisi.'))return info();
+    tree=t;enter(c)}catch(e){info(why(x))}}
+$('fj').onsubmit=e=>{e.preventDefault();join($('fk').value)};
+$('fout').onclick=()=>{if(!confirm('Uscire dalla famiglia? Su questo telefono resta una copia, ma non si aggiorna più. Prima segnati il codice se vuoi rientrare.'))return;
+  const t=copy(tree);for(const k in out)setAt(t,k,out[k]);tree=t;out={};code='';localStorage.removeItem('lavoretti_fam');es?.close();live=false;keep();fire();info()};
+$('fsh').onclick=async()=>{const l=location.origin+location.pathname+'#fam='+code,text='Entra nel calendario dei lavoretti: apri questo link. Codice: '+nice(code);
+  try{if(navigator.share)await navigator.share({text,url:l});else{await navigator.clipboard.writeText(text+' '+l);info('Invito copiato: incollalo in un messaggio.')}}catch(e){if(e.name!=='AbortError')info('Non riesco ad aprire la condivisione: copia il codice qui sopra.')}};
+const invite=()=>{const m=location.hash.match(/^#fam=([A-Z2-9]{16})$/);if(m){history.replaceState(null,'',location.pathname);join(m[1])}};
+addEventListener('hashchange',invite);
+addEventListener('online',()=>{listen();push()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code){if(!live)listen();push()}});
+const busy={};
 const ready=()=>ok.day&&ok.conf&&ok.mon;
 const sum=d=>Object.values(d?.j||{}).reduce((a,x)=>a+x.n*x.c,0);
 const earned=()=>Object.values(days).reduce((a,d)=>a+sum(d),0);
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
-async function save(path,val){ // una scrittura alla volta per documento
-  next[path]=val;if(busy[path])return;busy[path]=1;
-  try{while(next[path]){const v=next[path];delete next[path];await db.doc(path).set(v)}say('')}
-  catch(e){delete next[path];say('Non sono riuscito a salvare. La memoria del telefono potrebbe essere piena.')}
-  delete busy[path]}
+const save=(p,v)=>put({[p]:v});
 function draw(){
   $('title').textContent='La paga '+(conf.name?'di '+conf.name:'del mese');$('fr').textContent=conf.free||'';$('fr').parentNode.hidden=!conf.free;
   const foc=document.activeElement?.id,tot=earned(),pay=paid?paid.amt:due(),t=today();
@@ -141,7 +196,7 @@ function draw(){
 }
 function bump(x,k){const j={...(days[sel]?.j||{})},o=j[x.id]||{name:x.name,c:x.c,n:0},n=o.n+k;
   if(n>0)j[x.id]={...o,n};else delete j[x.id];
-  days={...days,[sel]:{m:ym,j}};draw();save('days/'+sel,days[sel])}
+  days={...days,[sel]:{m:ym,j}};draw();put({['days/'+sel+'/j/'+x.id]:j[x.id]||null,['days/'+sel+'/m']:ym})}
 function form(){$('pot').value=draft.pot;$('gn').value=draft.gn;$('kid').value=draft.name;$('fre').value=draft.free;$('base').value=draft.base;$('gc').value=draft.gc;
   $('rows').replaceChildren(...draft.jobs.map((x,i)=>{const a=E('input',{id:'n'+i,value:x.name,maxLength:60,placeholder:'Lavoretto',oninput:e=>x.name=e.target.value}),b=E('input',{id:'c'+i,value:x.c,inputMode:'decimal',placeholder:'€',oninput:e=>x.c=e.target.value}),r=E('button',{type:'button',onclick:()=>{draft.jobs.splice(i,1);form()}},'Elimina');
     a.setAttribute('aria-label','Nome del lavoretto');b.setAttribute('aria-label','Prezzo in euro');r.setAttribute('aria-label','Elimina '+x.name);return E('div',{className:'row'},a,b,r)}));
@@ -179,15 +234,17 @@ async function start(s){if(s?.ym){ym=s.ym;sel=s.sel;draft=s.draft}if(draft)form(
   db.doc('config/main').onSnapshot(x=>{if(busy['config/main'])return;if(x.exists)conf=x.data();if(!x.metadata?.fromCache)ok.conf=true;up()},fail);
   db.collection('months').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());for(const k in months)if(busy['months/'+k])o[k]=months[k];
     months=o;paid=o[ym]?.paid?o[ym]:null;if(!s.metadata?.fromCache)ok.mon=true;up()},fail);load()}
-start();
+start();info();listen();push();invite();
 $('ver').textContent='v'+document.querySelector('[name=app-version]').content.split(' ')[0];
-$('ex').onclick=()=>{const a=E('a',{href:URL.createObjectURL(new Blob([JSON.stringify(mem)],{type:'application/json'})),download:'lavoretti-backup-'+today()+'.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('ex').onclick=()=>{const a=E('a',{href:URL.createObjectURL(new Blob([JSON.stringify(mem,null,1)],{type:'application/json'})),download:'lavoretti-backup-'+today()+'.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('im').onclick=()=>$('fi').click();
 $('fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const o=JSON.parse(await f.text()),k=Object.keys(o);
     if(!k.length||!k.every(x=>/^(days\/\d{4}-\d\d-\d\d|months\/\d{4}-\d\d|config\/main)$/.test(x)&&o[x]&&typeof o[x]==='object')||(o['config/main']&&!Array.isArray(o['config/main'].jobs)))throw 0;
-    if(!confirm('Sostituire i dati di questo telefono con quelli del backup?'))return;
-    localStorage.setItem(KEY,JSON.stringify(o));location.reload()}
+    if(!confirm('Sostituire i dati '+(code?'di tutta la famiglia':'di questo telefono')+' con quelli del backup?'))return;
+    const t={};for(const p in o)setAt(t,p,o[p]);
+    if(code){const x=await fetch(url(code)+'?print=silent',{method:'PUT',body:JSON.stringify(t)}).catch(()=>0);if(!x.ok)return say('Per ripristinare un backup in famiglia serve la rete. Riprova.')}
+    tree=t;out={};keep();fire();say('Backup ripristinato.')}
   catch(x){say('Questo file non è un backup di Lavoretti.')}};
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('inst').hidden=false});
 $('inst').onclick=()=>{ip?.prompt();$('inst').hidden=true};addEventListener('appinstalled',()=>$('inst').hidden=true);
