@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><title>Lavoretti</title>
-<meta name="app-version" content="1.1 · 27/12/2026">
+<meta name="app-version" content="1.2 · 27/12/2026">
 <meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#33205c" media="(prefers-color-scheme:dark)">
 <script>addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.ip=e;window.ipReady?.()})</script>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -47,7 +47,7 @@ header svg{width:clamp(84px,25vw,112px);flex:none}#fill{transition:transform .5s
 .job{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:2px solid var(--line)}.job>div{flex:1}.job b{display:block;line-height:1.2}
 #pay label{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:700;margin-top:10px}#pay label input{width:100px;height:44px;border:2px solid var(--line);border-radius:12px;background:none;padding:0 10px}
 #goal{margin-top:16px}.bar{height:26px;border-radius:13px;background:var(--line);overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:0;background:var(--coin)}
-.job button{width:44px;font-size:24px;line-height:1;background:var(--line)}.job .add{background:var(--coin);color:#2a1a4a}.job output{width:22px;text-align:center;font-weight:800}
+.job button{width:44px;font-size:24px;line-height:1;background:var(--line)}.job .add{background:var(--coin);color:#2a1a4a}.job .n{font-size:18px;padding-right:6px}.job output{width:22px;text-align:center;font-weight:800}
 #day h2{margin-bottom:10px}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#tabs button{padding:0 14px;border:2px solid var(--line)}#tabs [aria-pressed=true]{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
 #pay{margin-top:16px}#pay .main{margin-top:10px}
 </style>
@@ -61,7 +61,7 @@ header svg{width:clamp(84px,25vw,112px);flex:none}#fill{transition:transform .5s
 #set .row{display:grid;grid-template-columns:110px 1fr;gap:6px;margin-top:8px;padding-bottom:10px;border-bottom:2px solid var(--line)}#set .row input:first-child{grid-column:1/-1}#set .row button{justify-self:end;padding:0 12px}
 #set input{width:100%;height:44px;border:2px solid var(--line);border-radius:12px;background:none;padding:0 10px;font-size:16px}
 #set label{display:flex;align-items:center;gap:10px;font-weight:700;margin:12px 0}#set label input{width:90px}#set label.w{display:block}#set label.w input{width:100%}
-.code{font-size:21px;font-weight:800;letter-spacing:.04em;margin-top:8px;user-select:all}#fj{margin-top:16px}#fj label{display:block;font-weight:700;margin-bottom:8px}#fj input{display:block;width:100%;height:44px;border:2px solid var(--line);border-radius:12px;background:none;padding:0 10px}#fam .line{border-color:var(--line)}
+.code{font-size:21px;font-weight:800;letter-spacing:.04em;margin-top:8px;user-select:all}#lf{margin-top:12px}#pin{-webkit-text-security:disc}#lk .line{border-color:var(--line)}#fj{margin-top:16px}#lf label,#fj label{display:block;font-weight:700;margin-bottom:8px}#lf input,#fj input{display:block;width:100%;height:44px;border:2px solid var(--line);border-radius:12px;background:none;padding:0 10px}#fam .line{border-color:var(--line)}
 #set h3{margin:20px 0 4px;font-size:17px}#ideas{display:flex;flex-wrap:wrap;gap:6px}#ideas button{border:2px solid var(--line);padding:6px 12px;font-size:15px;text-align:left}.act2{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.act2 .line{border-color:var(--ink)}
 #set .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 </style>
@@ -70,12 +70,15 @@ header svg{width:clamp(84px,25vw,112px);flex:none}#fill{transition:transform .5s
 <button class="main" id="eb" style="margin-top:10px">Modifica</button>
 <form id="f" hidden><label for="kid" class="w">Nome del bimbo o della bimba <input id="kid" maxlength="30" autocomplete="off"></label><label for="base">Parte fissa in € <input id="base" inputmode="decimal"></label><label for="pot">Massimo con i lavoretti in € <input id="pot" inputmode="decimal"></label><label for="gn" class="w">Sta risparmiando per <input id="gn" maxlength="40" placeholder="es. pallone da basket"></label><label for="gc">Quanto costa in € <input id="gc" inputmode="decimal"></label><label for="fre" class="w">Cose che non si pagano <input id="fre" maxlength="160"></label><h3>I lavoretti, con il prezzo in €</h3><div id="rows"></div><button type="button" class="line" id="ad" style="margin-top:12px">+ Lavoretto tuo</button><h3>Idee da aggiungere con un tocco</h3><div id="ideas"></div><p id="fe" role="alert"></p>
 <div class="act"><button class="main">Salva</button><button type="button" id="fx">Annulla</button></div></form></section>
+<section class="sheet" id="lk" style="margin-top:16px"><h2 id="lh"></h2><p id="lt"></p>
+<form id="lf"><label for="pin">PIN, da 4 a 6 cifre <input id="pin" inputmode="numeric" autocomplete="off" maxlength="6"></label><button class="main" id="lb"></button></form>
+<div class="act2" style="margin-top:12px"><button class="line" id="lnow">Blocca questo telefono</button><button class="line" id="loff">Togli il PIN</button></div><p id="lm" role="status"></p></section>
 <section class="sheet" id="fam" style="margin-top:16px"><h2>Famiglia</h2><p id="ft"></p>
 <p id="fc" class="code" hidden></p>
 <div class="act2" style="margin-top:12px"><button class="main" id="fnew">Crea la famiglia</button><button class="main" id="fsh" hidden>Manda l’invito</button><button class="line" id="fout" hidden>Esci dalla famiglia</button></div>
 <form id="fj"><label for="fk">Hai già un codice? <input id="fk" autocomplete="off" autocapitalize="characters" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX"></label><button class="line">Entra</button></form><p id="fm" role="status"></p></section>
-<section class="act2"><button class="line" id="ex">Salva backup</button><button class="line" id="im">Ripristina backup</button><input type="file" id="fi" accept="application/json,.json" hidden></section>
-<p style="font-size:14px;margin-top:10px">Ogni tanto salva un backup.</p>
+<section class="act2" id="bk"><button class="line" id="ex">Salva backup</button><button class="line" id="im">Ripristina backup</button><input type="file" id="fi" accept="application/json,.json" hidden></section>
+<p id="bt" style="font-size:14px;margin-top:10px">Ogni tanto salva un backup.</p>
 </main><script>{
 const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
@@ -106,7 +109,7 @@ const snap=p=>({exists:p in mem,id:p.split('/')[1],data:()=>mem[p]});
 const sub=f=>{subs.add(f);f();return()=>subs.delete(f)};
 const list=(c,ok)=>({onSnapshot:f=>sub(()=>f({docs:Object.keys(mem).filter(k=>k.startsWith(c+'/')&&ok(mem[k])).map(snap)}))});
 const store={doc:p=>({onSnapshot:f=>sub(()=>f(snap(p)))}),collection:c=>({...list(c,()=>true),where:(a,_,v)=>list(c,x=>x[a]===v)})};
-function put(ch){try{if(code)Object.assign(out,copy(ch));else for(const k in ch)setAt(tree,k,copy(ch[k]));keep();say('')}
+function put(ch){if(locked())return;try{if(code)Object.assign(out,copy(ch));else for(const k in ch)setAt(tree,k,copy(ch[k]));keep();say('')}
   catch(e){say('Non sono riuscito a salvare: la memoria del telefono potrebbe essere piena.')}
   fire();push()}
 const url=c=>DB+'/families/'+c+'.json';
@@ -134,7 +137,7 @@ function info(t){$('ft').textContent=code?'I telefoni con questo codice vedono e
 const enter=c=>{code=c;localStorage.setItem('lavoretti_fam',JSON.stringify(c));out={};keep();listen();fire();info()};
 const why=x=>x&&(x.status===401||x.status===403)?'Il database rifiuta il collegamento: controlla le regole in Firebase.':'Non riesco a collegarmi. Controlla la rete e riprova.';
 $('fnew').onclick=async()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=[...crypto.getRandomValues(new Uint8Array(16))].map(n=>A[n%32]).join('');let x;
-  info('Creo la famiglia…');flat();const t={...copy(tree)};t.config={main:conf};
+  info('Creo la famiglia…');flat();const t={...copy(tree)};t.config={...t.config,main:conf};
   try{x=await fetch(url(c)+'?print=silent',{method:'PUT',body:JSON.stringify(t)});if(!x.ok)throw 0;tree=t;enter(c)}catch(e){info(why(x))}};
 async function join(raw){const c=raw.toUpperCase().replace(/[^A-Z2-9]/g,'');if(c.length!==16)return info('Il codice ha 16 caratteri: controllalo.');
   if(c===code)return;let x;info('Cerco la famiglia…');
@@ -155,9 +158,28 @@ const ready=()=>ok.day&&ok.conf&&ok.mon;
 const sum=d=>Object.values(d?.j||{}).reduce((a,x)=>a+x.n*x.c,0);
 const earned=()=>Object.values(days).reduce((a,d)=>a+sum(d),0);
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+// PIN genitori: in config/pin c'è solo l'impronta. Un telefono senza PIN giusto vede tutto ma non cambia niente.
+let pin='',mine=get('lavoretti_pin',''),miss=0,until=0;
+const locked=()=>!!pin&&mine!==pin;
+const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lavoretti:'+t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const own1=h=>{mine=h;localStorage.setItem('lavoretti_pin',JSON.stringify(h))};
+function lockui(){const l=locked();
+  for(const i of['set','fam','bk','bt'])$(i).hidden=l;
+  $('lh').textContent=l?'Solo da guardare':'PIN dei genitori';
+  $('lt').textContent=l?'Qui vedi quanto stai guadagnando. Per segnare o cambiare qualcosa serve il PIN dei genitori.':pin?'Attivo. Senza PIN si vede tutto ma non si cambia niente. Questo telefono è sbloccato.':'Mettilo per far vedere i guadagni al bimbo senza che possa segnare o cambiare niente.';
+  $('lb').textContent=l?'Sblocca':pin?'Cambia PIN':'Imposta PIN';$('lnow').hidden=$('loff').hidden=l||!pin}
+$('lf').onsubmit=async e=>{e.preventDefault();const v=$('pin').value.trim();$('lm').textContent='';
+  if(!/^\d{4,6}$/.test(v)){$('lm').textContent='Il PIN ha da 4 a 6 cifre.';return}
+  if(locked()&&Date.now()<until){$('lm').textContent='Troppi tentativi. Riprova tra un minuto.';return}
+  const h=await hash(v);$('pin').value='';$('pin').blur();
+  if(locked()){if(h===pin){miss=0;own1(h);$('lm').textContent='Telefono sbloccato.'}else{if(++miss>4){miss=0;until=Date.now()+60000}$('lm').textContent='PIN sbagliato.'}draw();return}
+  own1(h);save('config/pin',h);$('lm').textContent='PIN salvato. Gli altri telefoni ora chiedono il PIN.'};
+$('lnow').onclick=()=>{own1('');$('lm').textContent='';draw();scrollTo({top:0})};
+$('loff').onclick=()=>{if(confirm('Togliere il PIN? Chiunque sia nella famiglia potrà modificare tutto.')){save('config/pin',null);$('lm').textContent='PIN tolto.'}};
 const save=(p,v)=>put({[p]:v});
 function draw(){
   $('title').textContent='La paga '+(conf.name?'di '+conf.name:'del mese');$('fr').textContent=conf.free||'';$('fr').parentNode.hidden=!conf.free;
+  const L=locked();if(L){draft=null;ask=false}lockui();
   const foc=document.activeElement?.id,tot=earned(),pay=paid?paid.amt:due(),t=today();
   $('tot').textContent=eur(pay);
   $('sub').textContent=paid?'Mese già pagato.':tot>=conf.pot?'Barattolo pieno: hai guadagnato tutto l’extra del mese!':conf.base?eur(conf.base)+' fissi + '+eur(tot)+' guadagnati, fino a '+eur(conf.pot):'su '+eur(conf.pot)+' da guadagnare questo mese';
@@ -183,15 +205,17 @@ function draw(){
   $('jobs').replaceChildren(...(open?list.filter(x=>(x.k||'Altri')===tab):[]).map(x=>{const q=j[x.id]?.n||0,off=!ready()||!!paid;
     const m=E('button',{id:'sub-'+x.id,disabled:off||!q,onclick:()=>bump(x,-1)},'−'),p=E('button',{id:'add-'+x.id,className:'add',disabled:off||q>8,onclick:()=>bump(x,1)},'+');
     m.setAttribute('aria-label','Togli '+x.name);p.setAttribute('aria-label','Aggiungi '+x.name);
-    return E('div',{className:'job'},E('div',{},E('b',{},x.name),eur(j[x.id]?.c??x.c)),m,E('output',{},String(q)),p)}));
+    const h=E('div',{},E('b',{},x.name),eur(j[x.id]?.c??x.c));
+    if(L)return E('div',{className:'job'},h,E('strong',{className:'n'},q?'fatto'+(q>1?' ×'+q:''):'–'));
+    return E('div',{className:'job'},h,m,E('output',{},String(q)),p)}));
   const can=t>=last&&pay>0,when=D(last).toLocaleDateString('it-IT',{day:'numeric',month:'long'});
   $('pt').textContent=paid?'Consegnati '+eur(paid.amt)+(paid.sav?', di cui '+eur(paid.sav)+' messi da parte,':'')+' il '+D(paid.on).toLocaleDateString('it-IT',{day:'numeric',month:'long'})+'.':ask?'Hai consegnato '+eur(pay)+'? Poi il mese si chiude.':can?'Da consegnare: '+eur(pay)+'.':t>=last?'In questo mese non c’è niente da incassare.':'Si incassa il '+when+'. Finora sono '+eur(pay)+'.';
-  $('pb').textContent=paid?'Riapri il mese':ask?'Sì, pagato':'Segna come pagato';$('pb').hidden=!paid&&!can;$('pb').disabled=!ready();$('pn').hidden=!ask;
+  $('pb').textContent=paid?'Riapri il mese':ask?'Sì, pagato':'Segna come pagato';$('pb').hidden=L||(!paid&&!can);$('pb').disabled=!ready();$('pn').hidden=!ask;
   $('sl').hidden=!ask;if(!ask)$('se').textContent='';
   const sv=saved(),g=conf.goal;$('gh').textContent=g?'Risparmia per: '+g.name:'Il salvadanaio';
   $('gb').parentNode.hidden=!g;$('gb').style.width=(g?Math.min(100,Math.max(0,sv)/g.c*100):0)+'%';
-  $('gt').textContent=g?(sv>=g.c?'Ce l’ha fatta: '+eur(sv)+' messi da parte.':eur(sv)+' su '+eur(g.c)+'. Mancano '+eur(g.c-sv)+'.'):eur(sv)+' messi da parte. Scegliete insieme un obiettivo con Modifica, qui sotto.';
-  $('gk').hidden=!g||sv<g.c;$('gk').disabled=!ready()||!!draft;
+  $('gt').textContent=g?(sv>=g.c?'Ce l’ha fatta: '+eur(sv)+' messi da parte.':eur(sv)+' su '+eur(g.c)+'. Mancano '+eur(g.c-sv)+'.'):eur(sv)+' messi da parte.'+(L?'':' Scegliete insieme un obiettivo con Modifica, qui sotto.');
+  $('gk').hidden=L||!g||sv<g.c;$('gk').disabled=!ready()||!!draft;
   $('eb').disabled=!ready();$('eb').hidden=!!draft;$('f').hidden=!draft;
   if(foc&&document.activeElement?.id!==foc)$(foc)?.focus({preventScroll:true});
 }
@@ -232,18 +256,19 @@ const go=k=>{const a=D(ym+'-01');a.setMonth(a.getMonth()+k);ym=iso(a).slice(0,7)
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 async function start(s){if(s?.ym){ym=s.ym;sel=s.sel;draft=s.draft}if(draft)form();draw();
   db=store;
+  db.doc('config/pin').onSnapshot(x=>{const v=x.exists?String(x.data()):'';if(v!==pin){pin=v;draw()}});
   db.doc('config/main').onSnapshot(x=>{if(busy['config/main'])return;if(x.exists)conf=x.data();if(!x.metadata?.fromCache)ok.conf=true;up()},fail);
   db.collection('months').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());for(const k in months)if(busy['months/'+k])o[k]=months[k];
     months=o;paid=o[ym]?.paid?o[ym]:null;if(!s.metadata?.fromCache)ok.mon=true;up()},fail);load()}
 start();info();listen();push();invite();
 $('ver').textContent='v'+document.querySelector('[name=app-version]').content.split(' ')[0];
-$('ex').onclick=()=>{const a=E('a',{href:URL.createObjectURL(new Blob([JSON.stringify(mem,null,1)],{type:'application/json'})),download:'lavoretti-backup-'+today()+'.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('ex').onclick=()=>{const a=E('a',{href:URL.createObjectURL(new Blob([JSON.stringify({...mem,'config/pin':undefined},null,1)],{type:'application/json'})),download:'lavoretti-backup-'+today()+'.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('im').onclick=()=>$('fi').click();
 $('fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const o=JSON.parse(await f.text()),k=Object.keys(o);
     if(!k.length||!k.every(x=>/^(days\/\d{4}-\d\d-\d\d|months\/\d{4}-\d\d|config\/main)$/.test(x)&&o[x]&&typeof o[x]==='object')||(o['config/main']&&!Array.isArray(o['config/main'].jobs)))throw 0;
     if(!confirm('Sostituire i dati '+(code?'di tutta la famiglia':'di questo telefono')+' con quelli del backup?'))return;
-    const t={};for(const p in o)setAt(t,p,o[p]);
+    const t={};for(const p in o)setAt(t,p,o[p]);if(pin)setAt(t,'config/pin',pin);
     if(code){const x=await fetch(url(code)+'?print=silent',{method:'PUT',body:JSON.stringify(t)}).catch(()=>0);if(!x.ok)return say('Per ripristinare un backup in famiglia serve la rete. Riprova.')}
     tree=t;out={};keep();fire();say('Backup ripristinato.')}
   catch(x){say('Questo file non è un backup di Lavoretti.')}};
